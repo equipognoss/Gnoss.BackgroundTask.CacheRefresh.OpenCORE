@@ -1,4 +1,4 @@
-using Es.Riam.AbstractsOpen;
+﻿using Es.Riam.AbstractsOpen;
 using Es.Riam.Gnoss.AD.BASE_BD;
 using Es.Riam.Gnoss.AD.BASE_BD.Model;
 using Es.Riam.Gnoss.AD.EncapsuladoDatos;
@@ -83,7 +83,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
         /// <summary>
         /// Constructor
         /// </summary>
-        /// <param name="pFicheroConfiguracionSitioWeb">Ruta al archivo de configuraci�n del sitio Web</param>
+        /// <param name="pFicheroConfiguracionSitioWeb">Ruta al archivo de configuración del sitio Web</param>
         public ControladorRefrescoCache(int pNumeroMaxPeticionesWebSimultaneas, IServiceScopeFactory serviceScope, ConfigService configService, ILogger<ControladorRefrescoCache> logger, ILoggerFactory loggerFactory)
             : base(serviceScope, configService,logger,loggerFactory)
         {
@@ -99,7 +99,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
 
         #endregion
 
-        #region M�todos generales
+        #region Métodos generales
 
         Dictionary<string, DateTime> peticionesProcesadas = new Dictionary<string, DateTime>();
 
@@ -188,7 +188,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 catch (Exception ex)
                 {
                     pFilaColaRefrescoCache.Estado = 1;
-                    EnviarCorreoErrorYGuardarLog(ex, "Error Refresco cach� (ProcesarFilaModificarCaducidadCache)", entityContext, loggingService);
+                    EnviarCorreoErrorYGuardarLog(ex, "Error Refresco caché (ProcesarFilaModificarCaducidadCache)", entityContext, loggingService);
                 }
             }
             else
@@ -261,7 +261,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
 
 
                         List<CMSComponente> listaComponentesRefresco = CargarComponentesCaducados(entityContext, loggingService, servicesUtilVirtuosoAndReplication);
-                        //Esto lo tengo que hacer en un foreach aparte porque si no salta la excepci�n de Colleci�n modificada
+                        //Esto lo tengo que hacer en un foreach aparte porque si no salta la excepción de Colleción modificada
                         foreach (CMSComponente filacomponente in listaComponentesRefresco)
                         {
                             RefrescarCacheComponente(filacomponente, entityContext, loggingService, redisCacheWrapper, servicesUtilVirtuosoAndReplication);
@@ -276,7 +276,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     }
                     catch (Exception ex)
                     {
-                        loggingService.GuardarLog("ERROR: Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                        loggingService.GuardarLog("ERROR: Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                         ControladorConexiones.CerrarConexiones(false);
                     }
                     finally
@@ -322,7 +322,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     catch (Exception ex)
                     {
                         pFilaCola.Estado = 1;
-                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco cach� (ProcesarFilaDeBusqueda)", entityContext, loggingService);
+                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco caché (ProcesarFilaDeBusqueda)", entityContext, loggingService);
                     }
 
                     try
@@ -333,7 +333,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     catch (Exception ex)
                     {
                         pFilaCola.Estado = 1;
-                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco cach� (ProcesarFilaDeComponentes)", entityContext, loggingService);
+                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco caché (ProcesarFilaDeComponentes)", entityContext, loggingService);
                     }
                     break;
                 case (short)TiposEventosRefrescoCache.RefrescarComponentesRecursos:
@@ -345,7 +345,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     catch (Exception ex)
                     {
                         pFilaCola.Estado = 1;
-                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco cach� (ProcesarFilaDeComponentes)", entityContext, loggingService);
+                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco caché (ProcesarFilaDeComponentes)", entityContext, loggingService);
                     }
                     break;
                 case (short)TiposEventosRefrescoCache.ConfiguracionComponentesCambiada:
@@ -362,7 +362,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     catch (Exception ex)
                     {
                         pFilaCola.Estado = 1;
-                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco cach� (ProcesarFilaDeComponentes)", entityContext, loggingService);
+                        EnviarCorreoErrorYGuardarLog(ex, "Error Refresco caché (ProcesarFilaDeComponentes)", entityContext, loggingService);
                     }
                     break;
             }
@@ -505,7 +505,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 Dictionary<string, string> listaIdiomas = mConfigService.ObtenerListaIdiomasDictionary();
                 if (!parametroProyecto.ContainsKey(ParametroAD.PropiedadContenidoMultiIdioma))
                 {
-                    // Por cada idioma recogeneramos la cach� de usuarios conectados, invitados y bots.
+                    // Por cada idioma recogeneramos la caché de usuarios conectados, invitados y bots.
                     foreach (string idioma in listaIdiomas.Keys)
                     {
                         RegenerarCacheBusquedaUsuariosYBots(cargadorResultados, cargadorFacetas, pFilaCola, ubicacionBusqueda, idioma, parametros_adiccionales, loggingService);
@@ -513,7 +513,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 }
                 else
                 {
-                    // Por cada idioma recogeneramos la cach� de usuarios conectados, invitados y bots.
+                    // Por cada idioma recogeneramos la caché de usuarios conectados, invitados y bots.
                     foreach (string idioma in listaIdiomas.Keys)
                     {
                         string parametrosAdiccionalesTemporales = parametros_adiccionales + "|" + parametroProyecto[ParametroAD.PropiedadContenidoMultiIdioma] + "=" + idioma;
@@ -535,14 +535,14 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     facetadoCL.InvalidarResultadosYFacetasDeBusquedaEnProyecto(pFilaCola.ProyectoID, pFilaCola.InfoExtra, true);
                 }*/
 
-                //Si contiene el tipo de b�squeda que se est� pidiendo se necesitan limpiar todas las pestanyas que contengan esa b�squeda.
+                //Si contiene el tipo de búsqueda que se está pidiendo se necesitan limpiar todas las pestanyas que contengan esa búsqueda.
                 ProyectoCN proyCN = new ProyectoCN(entityContext, loggingService, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<ProyectoCN>(), mLoggerFactory);
                 DataWrapperProyecto dataWrapperProyecto = proyCN.ObtenerProyectoPorID(pFilaCola.ProyectoID);
                 foreach (ProyectoPestanyaBusqueda pestanyas in dataWrapperProyecto.ListaProyectoPestanyaBusqueda)
                 {
                     if (pestanyas.CampoFiltro.Contains(FacetadoAD.TipoBusquedaToString((TipoBusqueda)pFilaCola.TipoBusqueda)) || (!pFilaCola.IsInfoExtraNull() && pestanyas.CampoFiltro.Contains(pFilaCola.InfoExtra)))
                     {
-                        //Pasamos el par�metro UsuariosConPrivados = false para que limpie las claves de cach�.
+                        //Pasamos el parámetro UsuariosConPrivados = false para que limpie las claves de caché.
                         facetadoCL.InvalidarResultadosYFacetasDeBusquedaEnProyecto(pFilaCola.ProyectoID, pestanyas.CampoFiltro, false);
                     }
                 }
@@ -569,7 +569,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar los resultados de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar los resultados de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -585,7 +585,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar las facetas etiquetas de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar las facetas etiquetas de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -601,7 +601,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar las facetas categorias de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar las facetas categorias de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -617,7 +617,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar el resto de facetas de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar el resto de facetas de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -634,7 +634,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     try
                     {
                         pFilaCola.Estado = 1;
-                        loggingService.GuardarLog("Error al refrescar las facetas de la home de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                        loggingService.GuardarLog("Error al refrescar las facetas de la home de la fila " + pFilaCola.ColaID + " para el usuario conectado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                     }
                     catch (Exception) { }
                 }
@@ -645,7 +645,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
             #region Invitado
 
             /*
-                 * La cach� de resultados del usuario conectado y del usuari invitado se comparten (tienen la misma clave de cach�)
+                 * La caché de resultados del usuario conectado y del usuari invitado se comparten (tienen la misma clave de caché)
                  */
             //Usuario Invitado
             try
@@ -659,7 +659,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar los resultados de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar los resultados de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -675,7 +675,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar las facetas etiquetas de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar las facetas etiquetas de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -691,7 +691,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar las facetas categorias de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar las facetas categorias de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -707,7 +707,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar el resto de facetas de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar el resto de facetas de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -724,7 +724,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     try
                     {
                         pFilaCola.Estado = 1;
-                        loggingService.GuardarLog("Error al refrescar las facetas de la home de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                        loggingService.GuardarLog("Error al refrescar las facetas de la home de la fila " + pFilaCola.ColaID + " para el usuario Invitado en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                     }
                     catch (Exception) { }
                 }
@@ -745,7 +745,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar los resultados de la fila " + pFilaCola.ColaID + " para el bot en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar los resultados de la fila " + pFilaCola.ColaID + " para el bot en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -760,7 +760,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                 try
                 {
                     pFilaCola.Estado = 1;
-                    loggingService.GuardarLog("Error al refrescar las facetas de la fila " + pFilaCola.ColaID + " para el bot en idioma " + pIdioma + " ERROR:  Excepci�n: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
+                    loggingService.GuardarLog("Error al refrescar las facetas de la fila " + pFilaCola.ColaID + " para el bot en idioma " + pIdioma + " ERROR:  Excepción: " + ex.ToString() + "\n\n\tTraza: " + ex.StackTrace, mlogger);
                 }
                 catch (Exception) { }
             }
@@ -804,7 +804,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
             return filaParametroGeneral;
         }
 
-        #region Refresco de cach� de componentes
+        #region Refresco de caché de componentes
 
 
         private void RefrescarCacheComponente(Guid pComponenteID, Guid pProyectoID, EntityContext entityContext, LoggingService loggingService, RedisCacheWrapper redisCacheWrapper, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
@@ -864,19 +864,19 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
             {
                 try
                 {
-                    //Obtengo la url de refresco y hago una petici�n web
+                    //Obtengo la url de refresco y hago una petición web
                     string urlRefresco = ObtenerURLRefrescoComponente(pFilaComponente, entityContext, loggingService, servicesUtilVirtuosoAndReplication);
 
                     string urlHost = new Uri(urlRefresco).Host;
 
                     if (!mPeticionesWebActuales.ContainsKey(urlHost))
                     {
-                        //A�ado el dominio a la lista de peticiones
+                        //Añado el dominio a la lista de peticiones
                         mPeticionesWebActuales.Add(urlHost, new List<string>());
                     }
                     else if (mPeticionesWebActuales[urlHost].Contains(urlRefresco))
                     {
-                        //Esta petici�n ya est� en marcha, no la voy a hacer 2 veces porque el efecto ser�a el mismo
+                        //Esta petición ya está en marcha, no la voy a hacer 2 veces porque el efecto sería el mismo
                         return;
                     }
 
@@ -885,7 +885,7 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
                     {
                         if (segundosEsperando < 10)
                         {
-                            //Hemos llegado al m�ximo de peticiones web concurrentes permitidas a este dominio, toca esperar hasta que termine alguna
+                            //Hemos llegado al máximo de peticiones web concurrentes permitidas a este dominio, toca esperar hasta que termine alguna
                             Thread.Sleep(1000);
                             segundosEsperando++;
                         }
@@ -942,11 +942,11 @@ namespace Es.Riam.Gnoss.Win.RefrescoCache
         //        TipoCaducidadComponenteCMS tipoCaducidad = (TipoCaducidadComponenteCMS)filaComponente.TipoCaducidadComponente;
         //        if (ComprobarTipoCaducidadComponenteCaducaPorTiempo(tipoCaducidad))
         //        {
-        //            //Reviso la fecha de actualizaci�n, si ya se ha pasado, la fecha de actualizaci�n ser� ahora mismo
+        //            //Reviso la fecha de actualización, si ya se ha pasado, la fecha de actualización será ahora mismo
         //            DateTime fechaActualizacion = DateTime.Now;
         //            if (!filaComponente.IsFechaUltimaActualizacionNull() && filaComponente.FechaUltimaActualizacion > DateTime.Now)
         //            {
-        //                //La fecha de actualizaci�n es posterior a este momento, lo pongo para que se actualice cuando le toque
+        //                //La fecha de actualización es posterior a este momento, lo pongo para que se actualice cuando le toque
         //                fechaActualizacion = filaComponente.FechaUltimaActualizacion;
         //            }
         //            ListaFechasCaducidadComponentes.Add(filaComponente.ComponenteID, fechaActualizacion);

@@ -1,4 +1,4 @@
-using Es.Riam.Gnoss.CL.ServiciosGenerales;
+﻿using Es.Riam.Gnoss.CL.ServiciosGenerales;
 using Es.Riam.Gnoss.Servicios;
 using Es.Riam.Gnoss.Util.Configuracion;
 using Es.Riam.Gnoss.Win.RefrescoCache;
