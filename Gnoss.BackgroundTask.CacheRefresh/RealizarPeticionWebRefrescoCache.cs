@@ -18,102 +18,104 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 
-namespace Es.Riam.Gnoss.Win.RefrescoCache
+namespace Es.Riam.Gnoss.Win.RefrescoCache;
+
+class RealizarPeticionWebRefrescoCache : ControladorServicioGnoss
 {
-    class RealizarPeticionWebRefrescoCache : ControladorServicioGnoss
+    public CMSComponente FilaComponente { get; set; }
+
+    public string UrlRefrescoComponente { get; set; }
+
+    public Dictionary<string, List<string>> PeticionesWebActuales { get; set; }
+
+    private ILogger mlogger;
+    private ILoggerFactory mLoggerFactory;
+
+    public RealizarPeticionWebRefrescoCache(IServiceScopeFactory scopedFactory, ConfigService configService, ILogger<RealizarPeticionWebRefrescoCache> logger, ILoggerFactory loggerFactory)
+        : base(scopedFactory, configService, logger, loggerFactory)
     {
-        public CMSComponente FilaComponente { get; set; }
-        
-        public string UrlRefrescoComponente { get; set; }
-        public Dictionary<string, List<string>> PeticionesWebActuales { get; set; }
-        private ILogger mlogger;
-        private ILoggerFactory mLoggerFactory;
-        public RealizarPeticionWebRefrescoCache(IServiceScopeFactory scopedFactory, ConfigService configService, ILogger<RealizarPeticionWebRefrescoCache> logger, ILoggerFactory loggerFactory)
-            : base(scopedFactory, configService,logger,loggerFactory)
-        {
-            mlogger = logger;
-            mLoggerFactory = loggerFactory;
-        }
+        mlogger = logger;
+        mLoggerFactory = loggerFactory;
+    }
 
-        public override void RegistrarInicio(LoggingService loggingService)
-        {
-        }
+    public override void RegistrarInicio(LoggingService loggingService)
+    {
+    }
 
-        public override void RealizarMantenimiento(EntityContext entityContext, EntityContextBASE entityContextBASE, UtilidadesVirtuoso utilidadesVirtuoso, LoggingService loggingService, RedisCacheWrapper redisCacheWrapper, GnossCache gnossCache, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
-        {
-            DateTime? fechaUltimaActualizacion = null;
+    public override void RealizarMantenimiento(EntityContext entityContext, EntityContextBASE entityContextBASE, UtilidadesVirtuoso utilidadesVirtuoso, LoggingService loggingService, RedisCacheWrapper redisCacheWrapper, GnossCache gnossCache, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
+    {
+        DateTime? fechaUltimaActualizacion = null;
 
-            //Actualizo la fecha de la siguiente actualización.
-            TipoCaducidadComponenteCMS tipoCaducidad = (TipoCaducidadComponenteCMS)FilaComponente.TipoCaducidadComponente;
-            if (ComprobarTipoCaducidadComponenteCaducaPorTiempo(tipoCaducidad))
+        //Actualizo la fecha de la siguiente actualización.
+        TipoCaducidadComponenteCMS tipoCaducidad = (TipoCaducidadComponenteCMS)FilaComponente.TipoCaducidadComponente;
+        if (ComprobarTipoCaducidadComponenteCaducaPorTiempo(tipoCaducidad))
+        {
+            DateTime fechaActual = DateTime.Now;
+            switch (tipoCaducidad)
             {
-                DateTime fechaActual = DateTime.Now;
-                switch (tipoCaducidad)
-                {
-                    case TipoCaducidadComponenteCMS.Dia:
-                        fechaUltimaActualizacion = fechaActual.AddDays(1);
-                        break;
-                    case TipoCaducidadComponenteCMS.Hora:
-                        fechaUltimaActualizacion = fechaActual.AddHours(1);
-                        break;
-                    case TipoCaducidadComponenteCMS.Semana:
-                        fechaUltimaActualizacion = fechaActual.AddDays(7);
-                        break;
-                }
+                case TipoCaducidadComponenteCMS.Dia:
+                    fechaUltimaActualizacion = fechaActual.AddDays(1);
+                    break;
+                case TipoCaducidadComponenteCMS.Hora:
+                    fechaUltimaActualizacion = fechaActual.AddHours(1);
+                    break;
+                case TipoCaducidadComponenteCMS.Semana:
+                    fechaUltimaActualizacion = fechaActual.AddDays(7);
+                    break;
             }
+        }
+        try
+        {
+            UtilWeb.WebRequest("GET", UrlRefrescoComponente, null, pUserAgent: "GnossBotChequeoCache");
+        }
+        catch (Exception ex)
+        {
             try
             {
-                UtilWeb.WebRequest("GET", UrlRefrescoComponente, null, pUserAgent: "GnossBotChequeoCache");
+                loggingService.GuardarLog("Error al refrescar el componente: " + FilaComponente.ComponenteID + " en la url: " + UrlRefrescoComponente + " \r\n" + loggingService.DevolverCadenaError(ex, "1.0"), mlogger);
             }
-            catch (Exception ex)
+            catch (Exception) { }
+
+            CMSCL cmsCL = new CMSCL(entityContext, loggingService, redisCacheWrapper, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<CMSCL>(), mLoggerFactory);
+            cmsCL.InvalidarCacheDeComponentePorIDEnProyectoTodosIdiomas(FilaComponente.ProyectoID, FilaComponente.ComponenteID);
+            cmsCL.Dispose();
+        }
+        finally
+        {
+            string urlHost = new Uri(UrlRefrescoComponente).Host;
+
+            if (PeticionesWebActuales.ContainsKey(urlHost) && PeticionesWebActuales[urlHost].Contains(UrlRefrescoComponente))
             {
-                try
-                {
-                    loggingService.GuardarLog("Error al refrescar el componente: " + FilaComponente.ComponenteID + " en la url: " + UrlRefrescoComponente + " \r\n" + loggingService.DevolverCadenaError(ex, "1.0"), mlogger);
-                }
-                catch (Exception) { }
-
-                CMSCL cmsCL = new CMSCL(entityContext, loggingService, redisCacheWrapper, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<CMSCL>(), mLoggerFactory);
-                cmsCL.InvalidarCacheDeComponentePorIDEnProyectoTodosIdiomas(FilaComponente.ProyectoID, FilaComponente.ComponenteID);
-                cmsCL.Dispose();
+                //Quito la url de las peticiones web actuales
+                PeticionesWebActuales[urlHost].Remove(UrlRefrescoComponente);
             }
-            finally
+
+            if (fechaUltimaActualizacion.HasValue)
             {
-                string urlHost = new Uri(UrlRefrescoComponente).Host;
-
-                if (PeticionesWebActuales.ContainsKey(urlHost) && PeticionesWebActuales[urlHost].Contains(UrlRefrescoComponente))
-                {
-                    //Quito la url de las peticiones web actuales
-                    PeticionesWebActuales[urlHost].Remove(UrlRefrescoComponente);
-                }
-
-                if (fechaUltimaActualizacion.HasValue)
-                {
-                    ActualizarFechaProximaActualizacionComponente(FilaComponente, fechaUltimaActualizacion.Value, entityContext, loggingService, servicesUtilVirtuosoAndReplication);
-                }
+                ActualizarFechaProximaActualizacionComponente(FilaComponente, fechaUltimaActualizacion.Value, entityContext, loggingService, servicesUtilVirtuosoAndReplication);
             }
         }
+    }
 
-        private void ActualizarFechaProximaActualizacionComponente(CMSComponente pFilaComponente, DateTime pFechaActualizacion, EntityContext entityContext, LoggingService loggingService, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
-        {
-            CMSCN cmsCN = new CMSCN(entityContext, loggingService, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<CMSCN>(), mLoggerFactory);
-            cmsCN.ActualizarCaducidadComponente(pFilaComponente.ComponenteID, pFechaActualizacion);
-            cmsCN.Dispose();
-        }
+    private void ActualizarFechaProximaActualizacionComponente(CMSComponente pFilaComponente, DateTime pFechaActualizacion, EntityContext entityContext, LoggingService loggingService, IServicesUtilVirtuosoAndReplication servicesUtilVirtuosoAndReplication)
+    {
+        CMSCN cmsCN = new CMSCN(entityContext, loggingService, mConfigService, servicesUtilVirtuosoAndReplication, mLoggerFactory.CreateLogger<CMSCN>(), mLoggerFactory);
+        cmsCN.ActualizarCaducidadComponente(pFilaComponente.ComponenteID, pFechaActualizacion);
+        cmsCN.Dispose();
+    }
 
-        /// <summary>
-        /// Comprueba si un tipo de caducidad es temporal, es decir, es diario, por horas o por semanas
-        /// </summary>
-        /// <param name="pTipoCaducidad">Tipo de caducidad a comprobar</param>
-        /// <returns></returns>
-        private bool ComprobarTipoCaducidadComponenteCaducaPorTiempo(TipoCaducidadComponenteCMS pTipoCaducidad)
-        {
-            return pTipoCaducidad.Equals(TipoCaducidadComponenteCMS.Dia) || pTipoCaducidad.Equals(TipoCaducidadComponenteCMS.Hora) || pTipoCaducidad.Equals(TipoCaducidadComponenteCMS.Semana);
-        }
+    /// <summary>
+    /// Comprueba si un tipo de caducidad es temporal, es decir, es diario, por horas o por semanas
+    /// </summary>
+    /// <param name="pTipoCaducidad">Tipo de caducidad a comprobar</param>
+    /// <returns></returns>
+    private bool ComprobarTipoCaducidadComponenteCaducaPorTiempo(TipoCaducidadComponenteCMS pTipoCaducidad)
+    {
+        return pTipoCaducidad.Equals(TipoCaducidadComponenteCMS.Dia) || pTipoCaducidad.Equals(TipoCaducidadComponenteCMS.Hora) || pTipoCaducidad.Equals(TipoCaducidadComponenteCMS.Semana);
+    }
 
-        protected override ControladorServicioGnoss ClonarControlador()
-        {
-            return new RealizarPeticionWebRefrescoCache(ScopedFactory, mConfigService, mLoggerFactory.CreateLogger<RealizarPeticionWebRefrescoCache>(), mLoggerFactory);
-        }
+    protected override ControladorServicioGnoss ClonarControlador()
+    {
+        return new RealizarPeticionWebRefrescoCache(ScopedFactory, mConfigService, mLoggerFactory.CreateLogger<RealizarPeticionWebRefrescoCache>(), mLoggerFactory);
     }
 }
